@@ -5,6 +5,22 @@
 All notable changes to daasiot-android. The format is based on [Keep a Changelog](https://keepachangelog.com/), and
 the project uses a `MAJOR.MINOR.PATCH` scheme (`VERSION`).
 
+## [Unreleased]
+
+### Added (01/12/2026)
+- The parts of the structure of the daasiot-&lt;target&gt; repositories (conventions §2) ported from daasiot-macos:
+  `docs/developers/` (`repo-target-and-tarballs-conventions.md`, `development.md`, `publishing.md`); `tests/`
+  (`run_tests.sh`, black-box `auto/t01_fetch_ld`, `t02_drivers_kit`, `t03_aar` (the AAR of `build_aar.py`),
+  `t05_packages` (no driver source and no `.java` of blew in a package), `t06_no_namespace`, skipping when the NDK, the
+  JDK or `android.jar` is missing; `manual/` with `tc-ble.md`, `tc-packages.md` and the report template; `reports/`);
+  `android-drivers-sdk/tests/README.md`; `platforms/make_release.sh` (the whole procedure, no publication).
+
+### Changed (01/12/2026)
+- Packages compiled only, sources in the src package: the drivers-sdk package carries the Java side of blew compiled,
+  `drivers_kit/<target>/static/blew.jar` (javac against `android.jar`, as the AAR), not its `.java`; `build_dist.py
+  verify` refuses sources (`android_daas/src|jni|java`, `.java` of the drivers_kit) outside the src package.
+- `daas-build.yaml`: no project tarball of the DaaS Build Console (`tarball: false`).
+
 ## [0.2.0] - 2026-11-24
 
 The conventions of the daasiot-&lt;target&gt; repositories (`daasiot-esp32/docs/developers/repo-target-and-tarballs-

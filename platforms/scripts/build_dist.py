@@ -14,7 +14,8 @@
 # in the drivers lock; every versioned document of docs/shared/ carries the code of VERSION and its PDF in
 # docs/shared/latest/ is not older than it. --draft turns the checks into warnings and leaves the packages in
 # dist/stages/draft/ (never published). The AAR is made by build_aar.py (or given with --aar). No package holds the
-# sources of a specialized driver (driver_sources of dist.json): the drivers-sdk carries them compiled.
+# sources of a specialized driver (driver_sources of dist.json): the drivers-sdk carries them compiled, the Java of
+# blew as blew.jar. Only the src package holds sources.
 #
 # Contributors:
 #   Lorenzo Grillo
@@ -25,6 +26,8 @@
 # Changes:
 #   2026-11-24  Lorenzo Grillo  creation, from build_dist.py of daasiot-macos (conventions of the daasiot-<target>
 #                               repositories): packages aar, drivers-sdk, src; MANIFEST.json, SHA256SUMS, .sha256
+#   2026-12-01  Lorenzo Grillo  drivers-sdk: the Java of blew compiled into blew.jar; verify refuses sources in the
+#                               packages other than src
 """Build, describe and check the packages of daasiot-android."""
 
 import argparse
@@ -155,6 +158,36 @@ Android API 30 or later. The example `examples/simple_node/` shows a node with B
 """ % (v, ", ".join(k.split("/")[0][len("android-"):] for k in load(os.path.join(COMPONENT, "libdaas.lock.json"))["packages"]), v))
 
 
+def blew_jar(kits, draft):
+    """The Java side of blew compiled: in every drivers_kit/<target>/static/ of a package java/ (the sources the
+    DaaS Build Console gives) becomes blew.jar, compiled with javac against android.jar like the AAR
+    (build_aar.find_android_jar). A package carries the drivers compiled only."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import build_aar
+    for java in sorted(glob.glob(os.path.join(kits, "*", "static", "java"))):
+        sources = sorted(glob.glob(os.path.join(java, "**", "*.java"), recursive=True))
+        javac, jar = shutil.which("javac"), shutil.which("jar")
+        if not sources:
+            continue
+        if not (javac and jar):
+            problem("drivers-sdk: javac and jar are needed to compile the Java of blew (blew.jar)", draft)
+            return
+        try:
+            android_jar = build_aar.find_android_jar(None)
+        except SystemExit:
+            problem("drivers-sdk: android.jar not found (ANDROID_JAR, android-jar, ANDROID_HOME)", draft)
+            return
+        classes = java + ".classes"
+        os.makedirs(classes)
+        subprocess.run([javac, "--release", "11", "-encoding", "UTF-8", "-nowarn", "-classpath", android_jar,
+                        "-d", classes] + sources, check=True)
+        subprocess.run([jar, "--create", "--file", os.path.join(os.path.dirname(java), "blew.jar"), "-C", classes, "."],
+                       check=True)
+        shutil.rmtree(classes)
+        shutil.rmtree(java)
+        say("  %s: blew.jar (%d Java sources compiled)" % (os.path.relpath(os.path.dirname(java), kits), len(sources)))
+
+
 def layout_drivers_sdk(dest, v, draft):
     copy_top(dest)
     skip = {os.path.basename(s) for s in DIST["driver_sources"]}
@@ -167,6 +200,7 @@ def layout_drivers_sdk(dest, v, draft):
     kit = os.path.join(COMPONENT, "drivers_kit")
     if os.path.isdir(kit):
         shutil.copytree(kit, os.path.join(dest, DIST["component"], "drivers_kit"))
+        blew_jar(os.path.join(dest, DIST["component"], "drivers_kit"), draft)
     else:
         problem("drivers-sdk: no drivers_kit (android-drivers-sdk/build_drivers_kit.py)", draft)
     shutil.copytree(os.path.join(ROOT, "tools", "fetch_ld"), os.path.join(dest, "tools", "fetch_ld"), ignore=ignore())
@@ -181,7 +215,7 @@ The drivers specialized for Android, compiled, and the kit to write a new one, f
 
 | Path | Content |
 |---|---|
-| `android_daas/drivers_kit/<target>/static/` | the compiled drivers of every ABI: `libdaas_drv_ble.a` (BLE on blew), `libblew.a`, the Java side of blew in `java/`, `DRIVERS.txt` |
+| `android_daas/drivers_kit/<target>/static/` | the compiled drivers of every ABI: `libdaas_drv_ble.a` (BLE on blew), `libblew.a`, `blew.jar` (the Java side of blew, `it.sebyone.blew`: on the classpath of the app), `DRIVERS.txt` |
 | `android-drivers-sdk/template/` | the smallest driver (slot `uartx`): the start of a new driver |
 | `android-drivers-sdk/CMakeLists.txt`, `libdaas_package.cmake` | the build of a driver against `drivers_sdk/include` of the libdaas package, with the NDK |
 | `android_daas/libdaas.cmake` | links libdaas, the drivers of the package and the drivers_kit (`libdaas::libdaas`) |
@@ -326,6 +360,13 @@ def cmd_verify(args):
         sources = [m for m in members if "/%s/" % DIST["driver_sources"][0] in "/%s/" % m.split("/", 1)[-1]]
         if sources:
             say("%s: driver sources inside: %s" % (os.path.basename(a), ", ".join(sources[:3])))
+        # the packages other than src carry compiled code only: no source of android_daas, no Java of blew
+        if not name.endswith("-src"):
+            comp = [m for m in members if re.match(r"[^/]+/%s/(src|jni|java)/" % DIST["component"], m)
+                    or (m.endswith(".java") and "/drivers_kit/" in m)]
+            if comp:
+                say("%s: sources inside: %s" % (os.path.basename(a), ", ".join(comp[:3])))
+                sources += comp
         good = ok and sums_ok and not sources
         bad += not good
         say("%s: %s" % (os.path.basename(a), "ok" if good else "FAILED"))
