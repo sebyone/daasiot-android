@@ -6,15 +6,15 @@
   "packages": {
     "android-arm64-v8a/static": {
       "tarball": "libdaas-0.24.12-android-arm64-v8a-clang_arm64-v8a-static.tar.gz",
-      "sha256": "be04e68b0a5b6e6989c861eb7dc14261e9bf050d3ff06d258b835af0455d4aa3"
+      "sha256": "3ea553680e6362d847faba4539e89d7322c657d824f29403112e145e4c5ba454"
     },
     "android-armeabi-v7a/static": {
       "tarball": "libdaas-0.24.12-android-armeabi-v7a-clang_armeabi-v7a-static.tar.gz",
-      "sha256": "4476e40c0f24d5d3272f05dcd234e821dcd50f0f39fedf11e1425de844280390"
+      "sha256": "a4a0299c91aa2af0e3c6a5c9b43fac4073fb988bb4a1c7703607a7ab4763006a"
     },
     "android-x86_64/static": {
       "tarball": "libdaas-0.24.12-android-x86_64-clang_x86_64-static.tar.gz",
-      "sha256": "b275482c96f31216181be79f68d62b9d2e2495213b3334da501feb87f315d354"
+      "sha256": "2c8383ff17bed7c8f6639b2977bb31867f0a244727490668e6f48be1ea22e6aa"
     }
   }
 }

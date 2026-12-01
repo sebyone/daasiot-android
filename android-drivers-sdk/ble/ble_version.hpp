@@ -24,4 +24,4 @@
  */
 #pragma once
 
-#define DAAS_DRIVER_VERSION_BLE "1.1.0"
+#define DAAS_DRIVER_VERSION_BLE "2.0.0"

@@ -30,11 +30,15 @@
  */
 #pragma once
 
+#include <chrono>
 #include "ble_config.hpp"
 
 #if USE_BLE
 
 #include <deque>
+#include <vector>
+#include <string>
+#include <map>
 #include <mutex>
 
 #include <blew/link.h>
@@ -81,22 +85,42 @@ public:
     bool channel_sample(int isub_, cx_driver_sample_t& out) override;
 
 private:
+    /* A sub: one byte stream of the overlay with a node, on the blew link of that node (see drv_ble.cpp). */
     struct sub_connection_t {
         blew::link::Link        link;
-        std::deque<blew::Bytes> rx;           // received messages, front one possibly partly read
+        std::deque<blew::Bytes> rx;           // received payloads, front one possibly partly read
         size_t                  rx_offset = 0;
         bool                    in_use = false;
-        bool                    discovery = false;   // our outgoing discovery link
-        bool                    announced = false;   // incoming_request already raised (or not needed)
-        bool                    pending = false;     // to be reported by run(), once the auth packet is in
-        uint32_t                generation = 0;      // bumped on every (re)use: stale callbacks are ignored
+        bool                    opened_locally = false;  // opened by open_sub(); else by the node
+        uint8_t                 conn = 0;                // id of the stream on the link, chosen by its opener
+        bool                    opened_sent = false;     // our first message (FLAG_OPEN) went out
+        bool                    pending = false;         // opened by the node: to be reported by run()
+        bool                    remote_closed = false;   // the node closed it
+        std::chrono::steady_clock::time_point closed_at{};  // when run() saw it closed (zero: open)
+    };
+    /* A discovery beacon received, with the link it came on and when. */
+    struct beacon_t {
+        blew::Bytes      data;
+        blew::link::Link link;
+        std::chrono::steady_clock::time_point at;
+    };
+    /* The close of a stream we do not have, owed to the node: sent by run(). */
+    struct owed_close_t {
+        blew::link::Link link;
+        uint8_t          flags;
+        uint8_t          conn;
     };
 
-    // Bytes received on the sub, expects _mtx held.
+    // Expect _mtx held.
     static size_t available_locked(const sub_connection_t& s);
+    static bool   closed_locked(const sub_connection_t& s);
+    static bool   closed_locally_unknown(const sub_connection_t& s) { return s.opened_locally && !s.opened_sent; }
+    int  find_sub_locked(const blew::link::Link& link, bool opened_locally, uint8_t conn);
+    int  allocate_sub_locked(const blew::link::Link& link, bool opened_locally, uint8_t conn);
 
-    int  allocate_sub(const blew::link::Link& link, bool discovery, bool announced);
     void release_sub(int isub);
+    void attach(const blew::link::Link& link);
+    void on_link_message(const blew::link::Link& link, const blew::Bytes& msg);
 
     idriver_event_t* event_incoming_connection;
     unsigned         _idriver;
@@ -105,10 +129,14 @@ private:
 
     std::mutex       _mtx;
     sub_connection_t _subs[_MAX_BT_CONNECTIONS];
+    int              _next_sub = 0;    // subs are handed out in rotation (allocate_sub_locked)
+    uint8_t          _conn_seed = 0;   // ids of the streams we open
 
-    uint8_t          discovery_buffer[DISCOVERY_PCKT_SIZE];
-    bool             discovery_pending;
-    blew::link::Link discovery_link;
+    std::deque<beacon_t>     _beacons;         // discovery beacons received, oldest first, one per node
+    std::deque<owed_close_t> _closes;
+    blew::link::Link         _discovery_link;  // of our last beacon, until a stream uses it
+    std::map<std::string, std::chrono::steady_clock::time_point> _idle_since;   // links without streams, by node
+    std::chrono::steady_clock::time_point _idle_checked{};
 };
 
 #endif // USE_BLE

@@ -28,7 +28,8 @@
 
 #include "interface/ifuri.hpp"
 
-#define _MAX_BT_CONNECTIONS 5   // subs of the driver: links of blew, both roles together
+#define _MAX_BT_CONNECTIONS 12  // subs of the driver: streams of the overlay, several per node on its blew link
+#define _MAX_BT_LINKS 7        // links of blew: one per node, both roles together (the stack may allow fewer)
 #define BLE_NODE_ID_LEN 8       // hexadecimal digits of a blew node id
 
 class uri_ble_t : public ifuri_t {
