@@ -15,11 +15,13 @@ out of git and installed by `tools/fetch_ld` from the catalog, blew precompiled 
 | Path | Content |
 |---|---|
 | `android_daas/` | the component, an Android library module (AAR): `build.gradle.kts`, `java/it/sebyone/daas/` (`DaasNode`, ...), `include/`, `src/` (`Node`, `EventRouter`, `file_depot`), `jni/android_daas_jni.cpp` (`libandroid_daas_jni.so`), `CMakeLists.txt`, `libdaas.cmake` (libdaas and the drivers_kit), `libdaas.lock.json`; `libdaas/android-<ABI>/static/` (fetch_ld) and `drivers_kit/android-<ABI>/static/` (not in git) |
-| `android-drivers-sdk/` | `ble/` (BLE driver 1.1.0, slot `ble`), `template/` (slot `uartx`), `CMakeLists.txt`, `libdaas_package.cmake`, `libdaas-drivers.lock.json` (blew paths and SHA-256), `build_drivers_kit.py` |
+| `android-drivers-sdk/` | `ble/` (BLE driver 1.1.0, slot `ble`), `template/` (slot `uartx`), `CMakeLists.txt`, `libdaas_package.cmake`, `libdaas-drivers.lock.json` (blew paths and SHA-256), `build_drivers_kit.py`, `tests/` |
 | `examples/simple_node/` | an app with a daas node (BLE + INET4) |
-| `platforms/` | `dist.json`, `scripts/build_aar.py` (the AAR without Gradle), `scripts/build_dist.py` (packages), `daas_builder.sh` (DaaS Build Console, `daas-build.yaml`) |
+| `tests/` | `auto/` (black-box, `run_tests.sh`), `manual/` (`tc-*.md`, report template), `reports/`; never packaged |
+| `platforms/` | `dist.json`, `make_release.sh`, `scripts/build_aar.py` (the AAR without Gradle), `scripts/build_dist.py` (packages), `daas_builder.sh` (DaaS Build Console, `daas-build.yaml`) |
 | `tools/` | `fetch_ld/` (2.0.1), `docs_pdf/` |
 | `docs/shared/` | the developers guide (`_<MMMmmmpp>`), its PDF in `latest/` |
+| `docs/developers/` | for who develops this repository: the conventions of the daasiot-&lt;target&gt; repositories, `development.md`, `publishing.md` |
 
 ## Build
 
@@ -29,6 +31,7 @@ python3 android-drivers-sdk/build_drivers_kit.py    # the drivers_kit (ANDROID_N
 ./gradlew :android_daas:assembleRelease             # the AAR with Gradle (Android SDK 36, NDK r28c, JDK 21)
 python3 platforms/scripts/build_aar.py              # or without Gradle: NDK, JDK, android.jar -> out/aar/
 ./gradlew :simple_node:assembleDebug                # the example app
+tests/run_tests.sh                                  # black-box tests (they skip what needs a missing NDK or JDK)
 ```
 
 `local.properties` (gitignored) gives `sdk.dir`, as in any Android project. Another libdaas package: pass

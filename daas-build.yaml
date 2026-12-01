@@ -24,12 +24,9 @@ produce:
   - file: "daasiot-android-*-src.tar.gz"
   - file: "daasiot-android-*.sha256"
 
-# The tarball of the product (daasiot-android-<versione>.tar.gz, made by the builder for every wrapper): the tracked
-# files of this repository with the libdaas and the drivers_kit the build installed, without the files for developers
-# and the sources of the specialized drivers (they go out compiled only).
-tarball:
-  aggiungi: [android_daas/libdaas, android_daas/drivers_kit]
-  escludi: [tools, android-drivers-sdk/ble]
+# No project tarball of the builder: the packages are the ones of platforms/scripts/build_dist.py, compiled only
+# (aar, drivers-sdk) and the sources apart (src), as the conventions want.
+tarball: false
 
 # After a successful build the builder publishes to daasiot.com (Publisher API v1, sito.yaml of the builder): the AAR
 # package is the primary package of the SDK release (sdk_id + versione, static), the others are attachments, the PDFs

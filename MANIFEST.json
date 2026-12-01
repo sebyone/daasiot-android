@@ -1,0 +1,11 @@
+{
+  "product": "daasiot-android",
+  "version": "0.2.0",
+  "target": "android",
+  "libdaas": "0.24.12",
+  "packages": {
+    "aar": "daasiot-android-0.2.0-aar",
+    "drivers-sdk": "daasiot-android-0.2.0-drivers-sdk-static",
+    "src": "daasiot-android-0.2.0-src"
+  }
+}

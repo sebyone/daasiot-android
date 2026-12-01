@@ -7,7 +7,7 @@ on blew), the example and the packages. Version in `VERSION` (0.2.0), libdaas 0.
 (the origin of `android_daas`), daasiot-esp32, daasiot-gnu.
 
 The repository follows the conventions of the daasiot-&lt;target&gt; repositories (`docs/developers/repo-target-and-
-tarballs-conventions.md` of daasiot-esp32 / daasiot-macos). Read them before structural changes.
+tarballs-conventions.md`, with `development.md` and `publishing.md` next to it). Read them before structural changes.
 
 ## Commands
 
@@ -18,10 +18,12 @@ python3 android-drivers-sdk/build_drivers_kit.py   # drivers_kit into android_da
 ./gradlew :android_daas:assembleRelease            # the AAR with Gradle (Android SDK 36, NDK r28c, JDK 21)
 ./gradlew :simple_node:assembleDebug               # the example
 python3 platforms/scripts/build_aar.py             # the AAR without Gradle (NDK, javac, jar, android.jar) -> out/aar/
+tests/run_tests.sh [--network] [--only t03]        # black-box tests (logs in out/tests/; skip without NDK/JDK)
 python3 tools/docs_pdf/md2pdf.py docs/shared/*.md  # PDFs into docs/shared/latest/
 
 # packages — ONLY when the owner asks explicitly
-python3 platforms/scripts/build_dist.py manifest | build [--draft] | verify
+python3 platforms/scripts/build_dist.py manifest | build [--draft] [--aar <file>] | verify
+platforms/make_release.sh [--draft] [--skip-tests]  # the whole procedure, no publication (DaaS Build Console publishes)
 ```
 
 The DaaS Build Console builds and publishes (`daas-build.yaml`, `platforms/daas_builder.sh`, SDK 6 of daasiot.com) on
@@ -32,11 +34,12 @@ its Debian VM with the NDK, the JDK and `android.jar` of the builder (tools `jdk
 | Path | Content |
 |---|---|
 | `android_daas/` | the component: `build.gradle.kts`, `AndroidManifest.xml`, `consumer-rules.pro`, `java/it/sebyone/daas/`, `include/`, `src/`, `jni/`, `CMakeLists.txt`, `libdaas.cmake` (libdaas and the drivers_kit), `libdaas.lock.json`; `libdaas/` and `drivers_kit/` (gitignored) |
-| `android-drivers-sdk/` | `ble/` (BLE 1.1.0, `ble_config.hpp` timings of blew), `template/` (slot `uartx`), `include/daasiot_android/ble.h`, `CMakeLists.txt`, `libdaas_package.cmake`, `libdaas-drivers.lock.json` (blew paths and SHA-256), `build_drivers_kit.py` |
+| `android-drivers-sdk/` | `ble/` (BLE 1.1.0, `ble_config.hpp` timings of blew), `template/` (slot `uartx`), `include/daasiot_android/ble.h`, `CMakeLists.txt`, `libdaas_package.cmake`, `libdaas-drivers.lock.json` (blew paths and SHA-256), `build_drivers_kit.py`, `tests/` |
 | `examples/simple_node/` | an app with a daas node (BLE + INET4) |
-| `platforms/` | `dist.json`, `scripts/build_aar.py`, `scripts/build_dist.py`, `daas_builder.sh` |
+| `tests/` | `auto/t<NN>_*.sh` (exit 0/1/77, `lib.sh`; no t04: the example is a Gradle app), `manual/tc-*.md`, `manual/reports/`, `reports/`, `run_tests.sh`. Never packaged |
+| `platforms/` | `dist.json`, `make_release.sh`, `scripts/build_aar.py`, `scripts/build_dist.py`, `daas_builder.sh` |
 | `tools/` | `fetch_ld/` (2.0.1, `.sh` and `.ps1`), `docs_pdf/` |
-| `docs/shared/` | `android-daasiot-devel_<MMMmmmpp>` (0.2.0 → `00000200`), PDFs in `latest/` (tracked) |
+| `docs/shared/` | `android-daasiot-devel_<MMMmmmpp>` (0.2.0 → `00000200`), PDFs in `latest/` (tracked). `docs/developers/`: conventions, development, publishing (never packaged) |
 
 ## Rules
 
@@ -46,6 +49,7 @@ its Debian VM with the NDK, the JDK and `android.jar` of the builder (tools `jdk
 - **No namespaces in android_daas**: the C++ API is global, like libdaas; inside `Node` call the free functions hidden
   by members with `::`. The Java API mirrors `Node`: a new function gets a `native*` in `DaasNode`, its JNI function
   and, when JNI reaches a class or member by name, a rule in `consumer-rules.pro`.
+- **Packages: compiled only, the sources in the src package.** The drivers-sdk carries blew's Java as `blew.jar`.
 - **The packages carry the specialized drivers compiled only** (`driver_sources` of `platforms/dist.json`, checked by
   `build_dist.py verify`).
 - `libdaas.cmake`: the drivers of the kit go in `DAAS_EXTRA_DRIVERS` (before the drivers of the package and
@@ -60,3 +64,5 @@ its Debian VM with the NDK, the JDK and `android.jar` of the builder (tools `jdk
 
 - The AAR built without Gradle (`build_aar.py`) is not yet tried in an app; the Gradle build was the one used so far.
 - `examples/simple_node` builds only with Gradle (an app, not packaged as a binary).
+- `tools/fetch_ld/fetch_ld.sh` needs bash 4 (`mapfile`, associative arrays): macOS `/bin/bash` is 3.2, so on a Mac
+  without a newer bash `t01` skips and `build_dist.py` cannot check libdaas.
