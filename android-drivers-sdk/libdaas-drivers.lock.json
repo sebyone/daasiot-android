@@ -7,12 +7,12 @@
     "android-x86_64/static":      { "generic": ["inet4 1.0.1", "inet6 1.0.1"], "specialized": ["ble 2.0.0 blew"], "blew": "android_x86_64" }
   },
   "blew": {
-    "version": "2.0.0",
+    "version": "2.1.0",
     "server": "http://127.0.0.1:8095",
     "packages": {
-      "android_armv8":  { "path": "ext/blew/android_armv8/blew-2.0.0-android_armv8.tar.gz",   "sha256": "5f7fffc43312f6a900210f14f71a3418a48f72f0a673cd09fd6b795c19e20949" },
-      "android_armv7":  { "path": "ext/blew/android_armv7/blew-2.0.0-android_armv7.tar.gz",   "sha256": "7f834342dcef169c5b492f194ebe5794426e13fba021eaf11bd107728298f5c1" },
-      "android_x86_64": { "path": "ext/blew/android_x86_64/blew-2.0.0-android_x86_64.tar.gz", "sha256": "6d5b0d1c45b20f9634691a5c2d7921ccfa081dc395ee112d83b2be3898bc7669" }
+      "android_armv8":  { "path": "ext/blew/android_armv8/blew-2.1.0-android_armv8.tar.gz",   "sha256": "b6e65e5cccda9da51cc8fd81ac1f8c41d59a24487e0651d3ebfbe074ed07dff3" },
+      "android_armv7":  { "path": "ext/blew/android_armv7/blew-2.1.0-android_armv7.tar.gz",   "sha256": "00678412bf7444e07195c88d0fcab95f129a224ab8cbf7c884f407ebcf9878b7" },
+      "android_x86_64": { "path": "ext/blew/android_x86_64/blew-2.1.0-android_x86_64.tar.gz", "sha256": "b6b15d8fc7c7dad8a8ea49fb6f0020991f78e8b179dd92890b791d0d9180eadf" }
     }
   }
 }

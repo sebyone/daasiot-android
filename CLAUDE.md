@@ -34,7 +34,7 @@ its Debian VM with the NDK, the JDK and `android.jar` of the builder (tools `jdk
 | Path | Content |
 |---|---|
 | `android_daas/` | the component: `build.gradle.kts`, `AndroidManifest.xml`, `consumer-rules.pro`, `java/it/sebyone/daas/`, `include/`, `src/`, `jni/`, `CMakeLists.txt`, `libdaas.cmake` (libdaas and the drivers_kit), `libdaas.lock.json`; `libdaas/` and `drivers_kit/` (gitignored) |
-| `android-drivers-sdk/` | `ble/` (BLE 1.1.0, `ble_config.hpp` timings of blew), `template/` (slot `uartx`), `include/daasiot_android/ble.h`, `CMakeLists.txt`, `libdaas_package.cmake`, `libdaas-drivers.lock.json` (blew paths and SHA-256), `build_drivers_kit.py`, `tests/` |
+| `android-drivers-sdk/` | `ble/` (BLE 2.0.0 on blew 2.1.0, `ble_config.hpp` timings of blew), `template/` (slot `uartx`), `include/daasiot_android/ble.h`, `CMakeLists.txt`, `libdaas_package.cmake`, `libdaas-drivers.lock.json` (blew paths and SHA-256), `build_drivers_kit.py`, `tests/` |
 | `examples/simple_node/` | an app with a daas node (BLE + INET4) |
 | `tests/` | `auto/t<NN>_*.sh` (exit 0/1/77, `lib.sh`; no t04: the example is a Gradle app), `manual/tc-*.md`, `manual/reports/`, `reports/`, `run_tests.sh`. Never packaged |
 | `platforms/` | `dist.json`, `make_release.sh`, `scripts/build_aar.py`, `scripts/build_dist.py`, `daas_builder.sh` |

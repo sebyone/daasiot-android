@@ -10,7 +10,7 @@ which defines `daas_static_driver_<id>()`: linked before `libdaas_nodrivers.a` (
 
 | Driver | Slot | Version | Medium |
 |---|---|---|---|
-| `ble/` | `ble` (`_LINK_BLE`) | 1.1.0 (`ble/ble_version.hpp`) | Bluetooth LE on blew 1.1.0, precompiled by the DaaS Build Console |
+| `ble/` | `ble` (`_LINK_BLE`) | 2.0.0 (`ble/ble_version.hpp`) | Bluetooth LE on blew 2.1.0, precompiled by the DaaS Build Console |
 | `template/` | `uartx` (`_LINK_UART`) | 1.0.0 | none: the start of a new driver, never installed in a kit |
 
 | File | Content |

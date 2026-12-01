@@ -15,7 +15,7 @@ out of git and installed by `tools/fetch_ld` from the catalog, blew precompiled 
 | Path | Content |
 |---|---|
 | `android_daas/` | the component, an Android library module (AAR): `build.gradle.kts`, `java/it/sebyone/daas/` (`DaasNode`, ...), `include/`, `src/` (`Node`, `EventRouter`, `file_depot`), `jni/android_daas_jni.cpp` (`libandroid_daas_jni.so`), `CMakeLists.txt`, `libdaas.cmake` (libdaas and the drivers_kit), `libdaas.lock.json`; `libdaas/android-<ABI>/static/` (fetch_ld) and `drivers_kit/android-<ABI>/static/` (not in git) |
-| `android-drivers-sdk/` | `ble/` (BLE driver 1.1.0, slot `ble`), `template/` (slot `uartx`), `CMakeLists.txt`, `libdaas_package.cmake`, `libdaas-drivers.lock.json` (blew paths and SHA-256), `build_drivers_kit.py`, `tests/` |
+| `android-drivers-sdk/` | `ble/` (BLE driver 2.0.0 on blew 2.1.0, slot `ble`), `template/` (slot `uartx`), `CMakeLists.txt`, `libdaas_package.cmake`, `libdaas-drivers.lock.json` (blew paths and SHA-256), `build_drivers_kit.py`, `tests/` |
 | `examples/simple_node/` | an app with a daas node (BLE + INET4) |
 | `tests/` | `auto/` (black-box, `run_tests.sh`), `manual/` (`tc-*.md`, report template), `reports/`; never packaged |
 | `platforms/` | `dist.json`, `make_release.sh`, `scripts/build_aar.py` (the AAR without Gradle), `scripts/build_dist.py` (packages), `daas_builder.sh` (DaaS Build Console, `daas-build.yaml`) |
