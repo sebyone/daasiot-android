@@ -2,19 +2,19 @@
   "comment": "libdaas required by daasiot-android: the packages of the public catalog https://daasiot.com/api/libdaas.php (the only source of libdaas), one per <target>/<linkage>, with the file name of the catalog (tarball) and its SHA-256. tools/fetch_ld/fetch_ld.sh installs exactly these packages into android_daas/libdaas/<target>/<linkage>/. Edit this file to add a package or to move to another libdaas version (every tarball of the same version); fetch_ld.sh --verify checks the names and prints the published SHA-256 to write here. Android packages are static only.",
   "catalog": "https://daasiot.com/daas-core-archive/",
   "catalog_api": "https://daasiot.com/api/libdaas.php",
-  "version": "0.24.12",
+  "version": "0.24.13",
   "packages": {
     "android-arm64-v8a/static": {
-      "tarball": "libdaas-0.24.12-android-arm64-v8a-clang_arm64-v8a-static.tar.gz",
-      "sha256": "3ea553680e6362d847faba4539e89d7322c657d824f29403112e145e4c5ba454"
+      "tarball": "libdaas-0.24.13-android-arm64-v8a-clang_arm64-v8a-static.tar.gz",
+      "sha256": "dbc1bdc44421679a1054ea89805ea206f7c72fd90d285bef71f721ef2bf64498"
     },
     "android-armeabi-v7a/static": {
-      "tarball": "libdaas-0.24.12-android-armeabi-v7a-clang_armeabi-v7a-static.tar.gz",
-      "sha256": "a4a0299c91aa2af0e3c6a5c9b43fac4073fb988bb4a1c7703607a7ab4763006a"
+      "tarball": "libdaas-0.24.13-android-armeabi-v7a-clang_armeabi-v7a-static.tar.gz",
+      "sha256": "25de38ff9bdceb006a36e467336303c4107cf7401f0edf52cd0c60b1c5466bb7"
     },
     "android-x86_64/static": {
-      "tarball": "libdaas-0.24.12-android-x86_64-clang_x86_64-static.tar.gz",
-      "sha256": "2c8383ff17bed7c8f6639b2977bb31867f0a244727490668e6f48be1ea22e6aa"
+      "tarball": "libdaas-0.24.13-android-x86_64-clang_x86_64-static.tar.gz",
+      "sha256": "dd1dfd2620fa572f7b5b33a5e9c5a20ce61b74b1e55949c951cdb9dd7a0bef59"
     }
   }
 }

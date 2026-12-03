@@ -41,6 +41,7 @@
  * 14/11/2026 - l.grillo@sebyone.it - daasiot-macos: port to macOS (from gnu_daas of daasiot-gnu 0.2.1)
  * 23/11/2026 - l.grillo@sebyone.it - daasiot-android: port to Android (from macos_daas of daasiot-macos 0.1.0)
  * 24/11/2026 - l.grillo@sebyone.it - no namespace (global API, like libdaas); weak daas_ble_set_local_sid (drivers_kit)
+ * 03/12/2026 - l.grillo@sebyone.it - libdaas 0.24.13: Node::errorString gives the error text (errorToString removed from libdaas)
  */
 
 #include "android_daas.hpp"
@@ -48,6 +49,41 @@
 // The local SID for the BLE driver of the drivers_kit (android-drivers-sdk/ble): this weak definition does nothing
 // and the driver linked from the kit replaces it.
 extern "C" __attribute__((weak)) void daas_ble_set_local_sid(uint64_t) {}
+
+// libdaas 0.24.13 holds no error text (DaasAPI::errorToString removed): the wrapper gives it (daas_types.hpp, daas_error_t)
+const char* Node::errorString(daas_error_t error) {
+    switch (error) {
+        case ERROR_NONE: return "No error";
+        case ERROR_CORE_ALREADY_INITIALIZED: return "Core already initialized";
+        case ERROR_CORE_STOPPED: return "Core stopped";
+        case ERROR_CANNOT_INITIALIZE: return "Cannot initialize";
+        case ERROR_CANNOT_CREATE_NODE: return "Cannot create node";
+        case ERROR_DIN_ALREADY_EXIST: return "DIN already exists";
+        case ERROR_CANNOT_MAP_NODE: return "Cannot map node";
+        case ERROR_INVALID_USER_TYPESET: return "Invalid user typeset";
+        case ERROR_SEND_DDO: return "Error sending DDO";
+        case ERROR_NO_DDO_PRESENT: return "No DDO present";
+        case ERROR_DIN_UNKNOWN: return "Unknown DIN";
+        case ERROR_CHANNEL_FAILURE: return "Channel failure";
+        case ERROR_ATS_NOT_SYNCED: return "ATS not synced";
+        case ERROR_DISCOVERY_DISABLED: return "Discovery disabled";
+        case ERROR_POLICY_STRICT_ENABLED: return "Policy strict enabled";
+        case ERROR_INVALID_DME: return "Invalid DME";
+        case ERROR_THREADS_ALREADY_STARTED: return "Threads already started";
+        case ERROR_NOT_IMPLEMENTED: return "Not implemented";
+        case ERROR_TX_QUEUE_FULL: return "TX queue full";
+        case ERROR_TIMEOUT_NOT_EXPIRED: return "Timeout not expired";
+        case ERROR_ROUTE_NOT_FOUND: return "Route not found";
+        case ERROR_ROUTE_PENDING: return "Route pending";
+        case ERROR_INVALID_ARGUMENT: return "Invalid argument";
+        case ERROR_CHANNEL_POLICY: return "No channel satisfies the channel policy";
+        case ERROR_NO_ANSWER: return "No answer";
+        case ERROR_PANIC_ISOLATED: return "Node isolated by the panic defense";
+        case ERROR_FEATURE_REFUSED: return "Feature request refused";
+        case ERROR_UNKNOWN: return "Unknown error";
+        default: return "Unrecognized error code";
+    }
+}
 
 
 bool NodeConfig::valid() const {

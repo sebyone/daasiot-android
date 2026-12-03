@@ -46,6 +46,7 @@
  * 14/11/2026 - l.grillo@sebyone.it - daasiot-macos: port to macOS (from gnu_daas of daasiot-gnu 0.2.1)
  * 23/11/2026 - l.grillo@sebyone.it - daasiot-android: port to Android (from macos_daas of daasiot-macos 0.1.0)
  * 24/11/2026 - l.grillo@sebyone.it - no namespace: the API of android_daas is global, like libdaas
+ * 03/12/2026 - l.grillo@sebyone.it - libdaas 0.24.13: errorString static, the text in android_daas.cpp (errorToString removed from libdaas)
  */
 
 #ifndef _ANDROID_DAAS_H__
@@ -269,7 +270,7 @@ public:
     const char* version() { return api_->getVersion(); }
     const char* buildInfo() { return api_->getBuildInfo(); }
     const char* availableDrivers() { return api_->listAvailableDrivers(); }
-    const char* errorString(daas_error_t error) { return api_->errorToString(error); }
+    static const char* errorString(daas_error_t error);   // the wrapper's text: libdaas has none since 0.24.13
 
 private:
     daas_error_t apply();
